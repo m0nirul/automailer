@@ -1,3 +1,2 @@
 from .core import Automailer
-
-__all__ = ['Automailer']
+from .templates import TemplateEngine
