@@ -1,35 +1,9 @@
-import logging
-import logging.config
+import os
 
-LOGGING_CONFIG = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'standard': {
-            'format': '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-        }
-    },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'standard',
-            'level': 'DEBUG'
-        },
-        'file': {
-            'class': 'logging.FileHandler',
-            'formatter': 'standard',
-            'filename': 'automailer.log',
-            'level': 'DEBUG'
-        }
-    },
-    'loggers': {
-        '': {
-            'handlers': ['console', 'file'],
-            'level': 'DEBUG',
-            'propagate': True
-        }
-    }
-}
-
-def setup_logging():
-    logging.config.dictConfig(LOGGING_CONFIG)
+class Config:
+    def __init__(self):
+        self.email_host = os.getenv('EMAIL_HOST', 'smtp.example.com')
+        self.email_port = int(os.getenv('EMAIL_PORT', 587))
+        self.email_user = os.getenv('EMAIL_USER', 'user@example.com')
+        self.email_password = os.getenv('EMAIL_PASSWORD', 'password')
+        self.sender_email = os.getenv('SENDER_EMAIL', 'noreply@example.com')

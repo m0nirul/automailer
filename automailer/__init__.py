@@ -1,2 +1,3 @@
-from .core import Automailer
-from .templates import TemplateEngine
+from .config import Config
+
+config = Config()
