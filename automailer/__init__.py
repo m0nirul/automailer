@@ -1,3 +1,3 @@
-from .config import Config
+from .config import EmailConfig
 
-config = Config()
+__all__ = ['EmailConfig']
