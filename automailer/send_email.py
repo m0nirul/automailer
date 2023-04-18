@@ -1,39 +1,23 @@
-from smtplib import SMTP, SMTPAuthenticationError, SMTPException
-
-import logging
+import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
-from .config.settings import EMAIL_CONFIG
+class EmailSender:
+    def __init__(self, smtp_server: str, smtp_port: int, username: str, password: str):
+        self.smtp_server = smtp_server
+        self.smtp_port = smtp_port
+        self.username = username
+        self.password = password
 
+    def send_email(self, to_address: str, subject: str, body: str):
+        msg = MIMEMultipart()
+        msg['From'] = self.username
+        msg['To'] = to_address
+        msg['Subject'] = subject
 
-class EmailService:
-    def __init__(self):
-        self.smtp_server = EMAIL_CONFIG['smtp_server']
-        self.smtp_port = EMAIL_CONFIG['smtp_port']
-        self.username = EMAIL_CONFIG['username']
-        self.password = EMAIL_CONFIG['password']
+        msg.attach(MIMEText(body, 'html'))
 
-    def send_email(self, to_address, subject, body, html_body=None):
-        try:
-            with SMTP(self.smtp_server, self.smtp_port) as server:
-                server.starttls()
-                server.login(self.username, self.password)
-                msg = MIMEMultipart('alternative')
-                msg['Subject'] = subject
-                msg['From'] = self.username
-                msg['To'] = to_address
-
-                part1 = MIMEText(body, 'plain')
-                msg.attach(part1)
-
-                if html_body:
-                    part2 = MIMEText(html_body, 'html')
-                    msg.attach(part2)
-
-                server.sendmail(self.username, to_address, msg.as_string())
-                logging.info(f'Email sent to {to_address}')
-        except SMTPAuthenticationError:
-            logging.error('Failed to login')
-        except SMTPException as e:
-            logging.error(f'Error sending email: {e}')
+        with smtplib.SMTP(self.smtp_server, self.smtp_port) as server:
+            server.starttls()
+            server.login(self.username, self.password)
+            server.sendmail(self.username, to_address, msg.as_string())

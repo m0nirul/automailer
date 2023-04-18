@@ -1,22 +1,8 @@
-import os
-import jinja2
-
+from jinja2 import Template
 
 class EmailTemplate:
-    def __init__(self, template_name, template_dir='templates'):
-        self.template_dir = template_dir
-        self.template_name = template_name
-        self.template_path = os.path.join(self.template_dir, self.template_name)
-        self.template = self._load_template()
+    def __init__(self, template_string: str):
+        self.template = Template(template_string)
 
-    def _load_template(self):
-        try:
-            with open(self.template_path, 'r') as file:
-                template_str = file.read()
-            return jinja2.Template(template_str)
-        except FileNotFoundError:
-            raise Exception(f'Template {self.template_name} not found in {self.template_dir}')
-
-    def render(self, context):
+    def render(self, context: dict) -> str:
         return self.template.render(context)
-
