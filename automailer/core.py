@@ -1,15 +1,15 @@
-from automailer.templates import render_template
-from automailer.services import EmailService
-from automailer.config.settings import EMAIL_TRIGGERS
+from automailer.templates import EmailTemplate
 
 
-class Automailer:
+class EmailService:
     def __init__(self):
-        self.email_service = EmailService()
+        self.templates = {}
 
-    def process_triggers(self):
-        for trigger in EMAIL_TRIGGERS:
-            if trigger['condition']:
-                subject = trigger['subject']
-                body = render_template(trigger['template'])
-                self.email_service.send_email(trigger['to'], subject, body)
+    def add_template(self, name: str, template_string: str):
+        self.templates[name] = EmailTemplate(template_string)
+
+    def render_template(self, name: str, context: dict) -> str:
+        if name in self.templates:
+            return self.templates[name].render(context)
+        else:
+            raise ValueError(f'Template {name} not found')
