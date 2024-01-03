@@ -1,4 +1,1 @@
-from .core import Automailer
-from .templates import EmailTemplate
-
-__all__ = ['Automailer', 'EmailTemplate']
+from .send_email import EmailSender
