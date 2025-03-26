@@ -4,4 +4,4 @@ Automate sending emails based on triggers and templates
 
 ## Updates
 
-Commit 23
+Commit 24
