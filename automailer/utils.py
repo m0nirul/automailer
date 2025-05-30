@@ -1,23 +1,8 @@
-from email_validator import validate_email, EmailNotValidError
+import re
+
+EMAIL_REGEX = re.compile(r'(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$)'"
 
 
-def validate_emails(emails):
-    """Validate a list of emails.
-
-    Args:
-        emails (list): List of email addresses to validate.
-
-    Returns:
-        list: Validated email addresses.
-
-    Raises:
-        ValueError: If any email is invalid.
-    """
-    valid_emails = []
-    for email in emails:
-        try:
-            v = validate_email(email)
-            valid_emails.append(v.email)
-        except EmailNotValidError as e:
-            raise ValueError(f'Invalid email: {email}')
-    return valid_emails
+def is_valid_email(email: str) -> bool:
+    """Validate the email address format.""
+    return re.match(EMAIL_REGEX, email) is not None

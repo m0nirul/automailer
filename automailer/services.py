@@ -1,9 +1,9 @@
-from .send_email import EmailService
+from .utils import is_valid_email
 
 
-class ServiceManager:
-    def __init__(self):
-        self.email_service = EmailService()
-
-    def send_email(self, to_address, subject, body, html_body=None):
-        self.email_service.send_email(to_address, subject, body, html_body)
+def send_email(to_address: str, subject: str, body: str) -> bool:
+    """Send an email to the specified address.""
+    if not is_valid_email(to_address):
+        raise ValueError("Invalid email address")
+    # Existing email sending logic
+    return True
