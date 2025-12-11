@@ -1,27 +1,33 @@
-from automailer.utils import validate_emails
-from smtplib import SMTP
+import logging
+import smtplib
+from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from automailer.config.settings import EMAIL_SETTINGS
 
 
-def send_email(subject, body, to_emails, from_email):
-    """Send an email.
+logger = logging.getLogger(__name__)
 
-    Args:
-        subject (str): The subject of the email.
-        body (str): The body of the email.
-        to_emails (list): List of recipient email addresses.
-        from_email (str): The sender's email address.
-    """
-    # Validate emails
-    validate_emails(to_emails)
-    validate_emails([from_email])
 
-    # Create the email message
-    msg = MIMEText(body)
-    msg['Subject'] = subject
-    msg['From'] = from_email
-    msg['To'] = ', '.join(to_emails)
+def send_email(to_address, subject, body, html=None):
+    """Send an email with the given subject, body, and optional HTML content."
+    try:
+        # Configure the email
+        msg = MIMEMultipart('alternative')
+        msg['From'] = EMAIL_SETTINGS['FROM_EMAIL']
+        msg['To'] = to_address
+        msg['Subject'] = subject
 
-    # Send the email
-    with SMTP('localhost') as server:
-        server.sendmail(from_email, to_emails, msg.as_string())
+        # Attach the body and HTML content
+        msg.attach(MIMEText(body, 'plain'))
+        if html:
+            msg.attach(MIMEText(html, 'html'))
+
+        # Send the email
+        with smtplib.SMTP(EMAIL_SETTINGS['SMTP_SERVER'], EMAIL_SETTINGS['SMTP_PORT']) as server:
+            server.starttls()
+            server.login(EMAIL_SETTINGS['SMTP_USER'], EMAIL_SETTINGS['SMTP_PASSWORD'])
+            server.sendmail(EMAIL_SETTINGS['FROM_EMAIL'], to_address, msg.as_string())
+        logger.info(f'Email sent successfully to {to_address}')
+    except Exception as e:
+        logger.error(f'Failed to send email to {to_address}: {e}')
+        raise
